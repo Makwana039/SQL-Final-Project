@@ -1,0 +1,433 @@
+-- =====================================================
+-- COLLEGE MANAGEMENT DATABASE PROJECT
+-- =====================================================
+
+CREATE DATABASE IF NOT EXISTS CollegeDB;
+
+USE CollegeDB;
+
+-- Drop existing tables to allow the script to run again
+
+DROP TABLE IF EXISTS Enrollments;
+DROP TABLE IF EXISTS Instructors;
+DROP TABLE IF EXISTS Courses;
+DROP TABLE IF EXISTS Students;
+DROP TABLE IF EXISTS Departments;
+
+
+-- =====================================================
+-- 1. DEPARTMENTS TABLE
+-- =====================================================
+
+CREATE TABLE Departments (
+    Department_ID INT PRIMARY KEY,
+    Department_Name VARCHAR(200) NOT NULL UNIQUE
+);
+
+INSERT INTO Departments
+(Department_ID, Department_Name)
+VALUES
+(1, 'Computer Science'),
+(2, 'Mathematics'),
+(3, 'Business Mathematics'),
+(4, 'Accounting'),
+(5, 'Business Communication'),
+(6, 'Information Technology');
+
+SELECT * FROM Departments;
+
+
+-- =====================================================
+-- 2. STUDENTS TABLE
+-- =====================================================
+
+CREATE TABLE Students (
+    Student_ID INT PRIMARY KEY,
+    First_Name VARCHAR(200) NOT NULL,
+    Last_Name VARCHAR(200) NOT NULL,
+    Email VARCHAR(250) UNIQUE,
+    Birth_Date DATE,
+    Enrollment_Date DATE
+);
+
+INSERT INTO Students
+(Student_ID, First_Name, Last_Name, Email,
+ Birth_Date, Enrollment_Date)
+VALUES
+(101, 'Aarav', 'Patel', 'aarav.patel@example.com', '2009-05-14', '2024-07-01'),
+(102, 'Rohan', 'Verma', 'rohan.verma@example.com', '2009-11-08', '2024-07-02'),
+(103, 'Ananya', 'Desai', 'ananya.desai@example.com', '2010-08-19', '2024-07-02'),
+(104, 'Kabir', 'Nair', 'kabir.nair@example.com', '2009-03-30', '2024-07-05'),
+(105, 'Isha', 'Rao', 'isha.rao@example.com', '2010-01-17', '2024-07-12');
+
+SELECT * FROM Students;
+
+
+-- =====================================================
+-- 3. COURSES TABLE
+-- =====================================================
+
+CREATE TABLE Courses (
+    Course_ID INT PRIMARY KEY,
+    Course_Name VARCHAR(200) NOT NULL,
+    Department_ID INT,
+    Credit INT CHECK (Credit > 0),
+
+    FOREIGN KEY (Department_ID)
+        REFERENCES Departments(Department_ID)
+);
+
+INSERT INTO Courses
+(Course_ID, Course_Name, Department_ID, Credit)
+VALUES
+(201, 'Python Programming', 1, 4),
+(202, 'Database Management', 2, 3),
+(203, 'Business Mathematics', 3, 4),
+(204, 'Financial Accounting', 4, 3),
+(205, 'Business Communication', 5, 2),
+(206, 'Introduction to SQL', 1, 3),
+(207, 'Data Structures', 1, 4),
+(208, 'SQL Fundamentals', 6, 3);
+
+SELECT * FROM Courses;
+
+
+-- =====================================================
+-- 4. INSTRUCTORS TABLE
+-- =====================================================
+
+CREATE TABLE Instructors (
+    Instructor_ID INT PRIMARY KEY,
+    First_Name VARCHAR(200) NOT NULL,
+    Last_Name VARCHAR(200) NOT NULL,
+    Email VARCHAR(200) UNIQUE,
+    Department_ID INT,
+    Salary DECIMAL(10,2),
+
+    FOREIGN KEY (Department_ID)
+        REFERENCES Departments(Department_ID),
+
+    CHECK (Salary IS NULL OR Salary >= 0)
+);
+
+INSERT INTO Instructors
+(Instructor_ID, First_Name, Last_Name,
+ Email, Department_ID, Salary)
+VALUES
+(1, 'Rahul', 'Sharma', 'rahul@gmail.com', 1, 50000),
+(2, 'Priya', 'Patel', 'priya@gmail.com', 2, 40000),
+(3, 'Amit', 'Verma', 'amit@gmail.com', 1, 45000),
+(4, 'Neha', 'Shah', 'neha@gmail.com', 3, 42000),
+(5, 'Rohan', 'Mehta', 'rohan@gmail.com', 2, 43000);
+
+SELECT * FROM Instructors;
+
+
+-- =====================================================
+-- 5. ENROLLMENTS TABLE
+-- =====================================================
+
+CREATE TABLE Enrollments (
+    Enrollment_ID INT PRIMARY KEY,
+    Student_ID INT,
+    Course_ID INT,
+    Enrollment_Date DATE,
+
+    FOREIGN KEY (Student_ID)
+        REFERENCES Students(Student_ID),
+
+    FOREIGN KEY (Course_ID)
+        REFERENCES Courses(Course_ID),
+
+    UNIQUE (Student_ID, Course_ID)
+);
+
+INSERT INTO Enrollments
+(Enrollment_ID, Student_ID, Course_ID, Enrollment_Date)
+VALUES
+(1, 101, 201, '2026-09-01'),
+(2, 102, 201, '2026-09-02'),
+(3, 101, 204, '2026-09-03'),
+(4, 103, 202, '2026-09-05'),
+(5, 104, 203, '2026-09-06'),
+(7, 101, 207, '2026-09-10'),
+(8, 101, 208, '2026-09-11'),
+(9, 102, 207, '2026-09-12'),
+(10, 103, 208, '2026-09-13'),
+(11, 101, 206, '2026-09-14');
+
+SELECT * FROM Enrollments;
+
+
+-- =====================================================
+-- 6. CRUD OPERATIONS
+-- =====================================================
+
+-- CREATE
+
+-- Insert a new student
+
+INSERT INTO Students
+(Student_ID, First_Name, Last_Name, Email,
+ Birth_Date, Enrollment_Date)
+VALUES
+(106, 'Ava', 'Verma', 'ava@example.com',
+ '2009-03-03', '2024-07-15');
+
+
+-- Insert a new instructor
+
+INSERT INTO Instructors
+(Instructor_ID, First_Name, Last_Name,
+ Email, Department_ID, Salary)
+VALUES
+(6, 'Karan', 'Mehta', 'karan@example.com', 6, 48000);
+
+
+-- READ
+
+SELECT * FROM Departments;
+SELECT * FROM Students;
+SELECT * FROM Courses;
+SELECT * FROM Instructors;
+SELECT * FROM Enrollments;
+
+
+-- UPDATE
+
+UPDATE Departments
+SET Department_Name = 'IT Department'
+WHERE Department_ID = 6;
+
+UPDATE Students
+SET First_Name = 'Ava Updated'
+WHERE Student_ID = 106;
+
+UPDATE Courses
+SET Credit = 4
+WHERE Course_ID = 208;
+
+UPDATE Instructors
+SET Last_Name = 'Shah'
+WHERE Instructor_ID = 6;
+
+
+-- Insert a temporary enrollment
+
+INSERT INTO Enrollments
+(Enrollment_ID, Student_ID, Course_ID, Enrollment_Date)
+VALUES
+(6, 106, 208, '2026-09-10');
+
+-- Update enrollment
+
+UPDATE Enrollments
+SET Enrollment_Date = '2026-09-15'
+WHERE Enrollment_ID = 6;
+
+-- DELETE 
+
+DELETE FROM Enrollments
+WHERE Enrollment_ID = 6;
+
+DELETE FROM Instructors
+WHERE Instructor_ID = 6;
+
+DELETE FROM Students
+WHERE Student_ID = 106;
+
+-- Retrieve students who enrolled after 2022
+
+SELECT *
+FROM Students
+WHERE Enrollment_Date > '2022-12-31';
+
+-- Retrieve five courses offered by Mathematics department
+
+SELECT
+    C.Course_ID,
+    C.Course_Name,
+    D.Department_ID,
+    D.Department_Name
+FROM Courses C
+INNER JOIN Departments D
+    ON C.Department_ID = D.Department_ID
+WHERE D.Department_Name = 'Mathematics'
+LIMIT 5;
+
+-- Number of students enrolled in each course
+-- Display courses having more than 5 students
+
+SELECT
+    C.Course_ID,
+    C.Course_Name,
+    COUNT(E.Student_ID) AS Total_Students
+FROM Courses C
+INNER JOIN Enrollments E
+    ON C.Course_ID = E.Course_ID
+GROUP BY C.Course_ID, C.Course_Name
+HAVING COUNT(E.Student_ID) > 5;
+
+-- Introduction to SQL AND Data Structures
+
+SELECT
+    S.Student_ID,
+    S.First_Name,
+    S.Last_Name
+FROM Students S
+INNER JOIN Enrollments E
+    ON S.Student_ID = E.Student_ID
+INNER JOIN Courses C
+    ON E.Course_ID = C.Course_ID
+WHERE C.Course_Name IN
+    ('Introduction to SQL', 'Data Structures')
+GROUP BY
+    S.Student_ID,
+    S.First_Name,
+    S.Last_Name
+HAVING COUNT(DISTINCT C.Course_ID) = 2;
+
+-- Introduction to SQL OR Data Structures
+
+SELECT DISTINCT
+    S.Student_ID,
+    S.First_Name,
+    S.Last_Name
+FROM Students S
+INNER JOIN Enrollments E
+    ON S.Student_ID = E.Student_ID
+INNER JOIN Courses C
+    ON E.Course_ID = C.Course_ID
+WHERE C.Course_Name IN
+    ('Introduction to SQL', 'Data Structures');
+ 
+SELECT
+    AVG(CAST(Credit AS DECIMAL(10,2)))
+    AS Average_Credits
+FROM Courses;
+ 
+SELECT
+    MAX(I.Salary) AS Maximum_Salary
+FROM Instructors I
+INNER JOIN Departments D
+    ON I.Department_ID = D.Department_ID
+WHERE D.Department_Name = 'Computer Science';
+
+-- Count the number of students enrolled in each department
+SELECT
+    D.Department_ID,
+    D.Department_Name,
+    COUNT(DISTINCT E.Student_ID) AS Total_Students
+FROM Departments D
+LEFT JOIN Courses C
+    ON D.Department_ID = C.Department_ID
+LEFT JOIN Enrollments E
+    ON C.Course_ID = E.Course_ID
+GROUP BY
+    D.Department_ID,
+    D.Department_Name
+ORDER BY D.Department_ID;
+
+-- Retrieve students and their corresponding courses
+
+SELECT
+    S.Student_ID,
+    S.First_Name,
+    S.Last_Name,
+    C.Course_Name
+FROM Students S
+INNER JOIN Enrollments E
+    ON S.Student_ID = E.Student_ID
+INNER JOIN Courses C
+    ON E.Course_ID = C.Course_ID;
+
+-- Retrieve all students and their courses, if any
+
+SELECT
+    S.Student_ID,
+    S.First_Name,
+    S.Last_Name,
+    C.Course_Name
+FROM Students S
+LEFT JOIN Enrollments E
+    ON S.Student_ID = E.Student_ID
+LEFT JOIN Courses C
+    ON E.Course_ID = C.Course_ID
+ORDER BY S.Student_ID;
+
+-- Subquery: Find students enrolled in courses that have more than 10 students
+SELECT
+    S.Student_ID,
+    S.First_Name,
+    S.Last_Name
+FROM Students S
+WHERE S.Student_ID IN
+(
+    SELECT E.Student_ID
+    FROM Enrollments E
+    WHERE E.Course_ID IN
+    (
+        SELECT Course_ID
+        FROM Enrollments
+        GROUP BY Course_ID
+        HAVING COUNT(Student_ID) > 10
+    )
+);
+
+-- Extract the year from the EnrollmentDate of students
+SELECT
+    Student_ID,
+    First_Name,
+    Last_Name,
+    Enrollment_Date,
+    YEAR(Enrollment_Date) AS Enrollment_Year
+FROM Students;
+
+-- Concatenate the instructor's first and last name.
+SELECT
+    Instructor_ID,
+    CONCAT(First_Name, ' ', Last_Name)
+        AS Instructor_Full_Name
+FROM Instructors;
+
+-- Calculate the running total of students enrolled in courses.
+SELECT
+    C.Course_ID,
+    C.Course_Name,
+    COUNT(E.Student_ID) AS Students_Enrolled,
+
+    SUM(COUNT(E.Student_ID)) OVER
+    (
+        ORDER BY C.Course_ID
+        ROWS BETWEEN UNBOUNDED PRECEDING
+        AND CURRENT ROW
+    ) AS Running_Total
+
+FROM Courses C
+LEFT JOIN Enrollments E
+    ON C.Course_ID = E.Course_ID
+
+GROUP BY
+    C.Course_ID,
+    C.Course_Name
+
+ORDER BY C.Course_ID;
+
+-- Label students as Senior or Junior based on their enrollment year
+SELECT
+    Student_ID,
+    First_Name,
+    Last_Name,
+    Enrollment_Date,
+
+    CASE
+        WHEN DATE_ADD(
+            Enrollment_Date,
+            INTERVAL 4 YEAR
+        ) < CURDATE()
+        THEN 'Senior'
+
+        ELSE 'Junior'
+    END AS Student_Status
+
+FROM Students;
